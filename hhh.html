@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Al STEMora</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    #out { white-space: pre-wrap; border: 1px solid #ddd; padding: 16px; min-height: 160px; border-radius: 8px; margin-top: 12px; }
+    input { width: 75%; padding: 10px; }
+    button { padding: 10px 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Chat STEMora</h2>
+  <input id="prompt" type="text" placeholder="Hỏi gì đó đi..." />
+  <button id="send">Gửi</button>
+  <div id="out"></div>
+
+  <script>
+
+    const MODEL = "gemini-2.5-flash"; // Nếu báo 404 model trên tài khoản mới, đổi thành gemini-3.8-flash hoặc gemini-3.5-flash-lite
+
+    const outEl = document.getElementById("out");
+    const inputEl = document.getElementById("prompt");
+    const btnEl = document.getElementById("send");
+
+    btnEl.addEventListener("click", async () => {
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      outEl.textContent = "";
+      btnEl.disabled = true;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?alt=sse&key=${encodeURIComponent(API_KEY)}`;
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: "Bạn là trợ lý trả lời ngắn gọn, tự nhiên, đúng trọng tâm." }]
+            },
+            contents: [
+              { role: "user", parts: [{ text }] }
+            ]
+          })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          outEl.textContent = `Lỗi HTTP ${res.status}: ${errText}`;
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const jsonStr = line.slice(6).trim();
+            if (!jsonStr || jsonStr === "[DONE]") continue;
+
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const chunk = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              outEl.textContent += chunk;
+            } catch (_) {
+              // Bỏ qua chunk chưa hoàn chỉnh nếu có
+            }
+          }
+        }
+      } catch (err) {
+        outEl.textContent = "Lỗi mạng hoặc CORS: " + err.message;
+      } finally {
+        btnEl.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

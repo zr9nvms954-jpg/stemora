@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>STEMora · Soạn Giáo án Song ngữ KHTN & Tiếng Anh</title>
+  <link rel="icon" href="stemora-logo.jpg" type="image/jpeg">
   <style>
     :root{
       --g:#245f4a;
@@ -20,7 +21,8 @@
     body{margin:0;background:var(--p);color:var(--i);font:15px Arial,sans-serif}
     .w{width:min(1160px,calc(100% - 36px));margin:auto}
     .top{height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--b);position:sticky;top:0;background:#f8f7f0ed;backdrop-filter:blur(6px);z-index:5}
-    .brand{font-weight:900;font-size:21px;cursor:pointer}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;cursor:pointer}
+    .brand-logo{width:48px;height:48px;display:block;object-fit:contain;border-radius:50%}
     .brand small{display:block;font-size:10px;color:var(--m);font-weight:600}
     nav{display:flex;gap:18px;font-weight:bold;font-size:13px}
     a{text-decoration:none;color:inherit}
@@ -123,14 +125,33 @@
       .step{display:inline-block;width:auto}
       .term-list{grid-template-columns:1fr}
     }
+    #stemora-chat-launcher{position:fixed;right:22px;bottom:22px;z-index:30;display:flex;align-items:center;gap:8px;border-radius:999px;padding:10px 16px 10px 10px;box-shadow:0 8px 24px #173f3633}
+    .stemora-chat-launcher-logo{width:32px;height:32px;display:block;object-fit:contain;border-radius:50%;background:white}
+    #stemora-chat-panel{position:fixed;right:22px;bottom:84px;z-index:30;width:min(380px,calc(100vw - 28px));height:min(560px,calc(100dvh - 110px));display:none;flex-direction:column;overflow:hidden;background:var(--c);border:1px solid var(--b);border-radius:18px;box-shadow:0 18px 48px #173f3633}
+    #stemora-chat-panel.open{display:flex}
+    .stemora-chat-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#eff3e9;border-bottom:1px solid var(--b)}
+    .stemora-chat-brand{display:flex;align-items:center;gap:10px}
+    .stemora-chat-logo{width:44px;height:44px;display:block;object-fit:contain;border-radius:50%;background:white}
+    .stemora-chat-head small{display:block;color:var(--m);font-size:11px;margin-top:3px}
+    #stemora-chat-close{padding:5px 10px;background:transparent;color:var(--g);font-size:19px}
+    #stemora-chat-messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .stemora-chat-message{max-width:90%;padding:10px 12px;border-radius:12px;background:#f0f4e8;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .stemora-chat-message.user{align-self:flex-end;background:var(--g);color:white}
+    .stemora-chat-message.error{align-self:stretch;max-width:none;background:#fff0ed;color:#8b2f20}
+    #stemora-chat-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--b)}
+    #stemora-chat-input{min-width:0;min-height:42px;max-height:110px;margin:0;resize:vertical}
+    #stemora-chat-send{align-self:flex-end;white-space:nowrap}
+    #stemora-chat-send:disabled{opacity:.6;cursor:wait}
   </style>
 </head>
 <body>
 
 <header class="w top">
   <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-    ✳ STEMora
-    <small>Soạn Giáo án Song ngữ KHTN &amp; Tiếng Anh</small>
+    <img class="brand-logo" src="stemora-logo.jpg" alt="Logo STEMora">
+    <span>STEMora
+      <small>Soạn Giáo án Song ngữ KHTN &amp; Tiếng Anh</small>
+    </span>
   </div>
   <nav>
     <a href="#templates">Giáo án mẫu</a>
@@ -386,6 +407,27 @@
     <pre id="previewContent" style="white-space:pre-wrap;font:13px/1.65 Arial,sans-serif;background:white;padding:18px;border-radius:12px;border:1px solid var(--b);margin-top:14px"></pre>
   </div>
 </div>
+
+<button id="stemora-chat-launcher" type="button" aria-controls="stemora-chat-panel" aria-expanded="false">
+  <img class="stemora-chat-launcher-logo" src="stemora-logo.jpg" alt="">
+  Chat với STEMora
+</button>
+<section id="stemora-chat-panel" role="dialog" aria-label="Chat với STEMora" aria-hidden="true">
+  <div class="stemora-chat-head">
+    <div class="stemora-chat-brand">
+      <img class="stemora-chat-logo" src="stemora-logo.jpg" alt="Logo STEMora">
+      <div><b>Chat STEMora</b><small>Trợ lý AI cho giáo dục</small></div>
+    </div>
+    <button id="stemora-chat-close" type="button" aria-label="Đóng chat">×</button>
+  </div>
+  <div id="stemora-chat-messages" aria-live="polite">
+    <div class="stemora-chat-message">Xin chào! Bạn muốn hỏi gì về STEMora?</div>
+  </div>
+  <form id="stemora-chat-form">
+    <textarea id="stemora-chat-input" rows="1" aria-label="Nhập câu hỏi" placeholder="Hỏi gì đó đi..."></textarea>
+    <button id="stemora-chat-send" type="submit">Gửi</button>
+  </form>
+</section>
 
 <script>
 const DEFAULT_LESSONS = [
@@ -1142,6 +1184,125 @@ renderEditor();
 renderGlossary();
 renderClassroomPhrases();
 updatePlanButtons();
+</script>
+<script src="./stemora-local-config.js"></script>
+<script>
+(() => {
+  const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const launcher = document.getElementById('stemora-chat-launcher');
+  const panel = document.getElementById('stemora-chat-panel');
+  const closeButton = document.getElementById('stemora-chat-close');
+  const form = document.getElementById('stemora-chat-form');
+  const input = document.getElementById('stemora-chat-input');
+  const sendButton = document.getElementById('stemora-chat-send');
+  const messages = document.getElementById('stemora-chat-messages');
+  const history = [];
+
+  function setOpen(isOpen) {
+    panel.classList.toggle('open', isOpen);
+    panel.setAttribute('aria-hidden', String(!isOpen));
+    launcher.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) input.focus();
+  }
+
+  function addMessage(text, type = '') {
+    const message = document.createElement('div');
+    message.className = `stemora-chat-message ${type}`.trim();
+    message.textContent = text;
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+    return message;
+  }
+
+  launcher.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
+  closeButton.addEventListener('click', () => setOpen(false));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    const apiKey = window.STEMORA_GEMINI_API_KEY;
+    if (!text || sendButton.disabled) return;
+    if (!apiKey) {
+      addMessage('Chưa tìm thấy API key. Kiểm tra file stemora-local-config.js rồi tải lại trang.', 'error');
+      return;
+    }
+
+    input.value = '';
+    addMessage(text, 'user');
+    const userMessage = { role: 'user', parts: [{ text }] };
+    history.push(userMessage);
+    const responseMessage = addMessage('');
+    sendButton.disabled = true;
+    input.disabled = true;
+
+    try {
+      let response;
+      for (const model of MODELS) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+        response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'Bạn là trợ lý STEMora, trả lời ngắn gọn, tự nhiên và đúng trọng tâm.' }]
+            },
+            contents: history
+          })
+        });
+
+        if (response.ok) break;
+        const errorText = await response.text();
+        if (![404, 503].includes(response.status) || model === MODELS[MODELS.length - 1]) {
+          throw new Error(`Lỗi HTTP ${response.status}: ${errorText}`);
+        }
+      }
+
+      if (!response?.ok) throw new Error('Gemini không trả về phản hồi.');
+      if (!response.body) {
+        throw new Error('Trình duyệt không hỗ trợ đọc phản hồi dạng stream.');
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let answer = '';
+
+      function readEvent(eventText) {
+        const data = eventText.split(/\r?\n/)
+          .filter((line) => line.startsWith('data:'))
+          .map((line) => line.slice(5).trim())
+          .join('\n');
+        if (!data || data === '[DONE]') return;
+        const parsed = JSON.parse(data);
+        const chunk = (parsed.candidates?.[0]?.content?.parts || [])
+          .map((part) => part.text || '')
+          .join('');
+        answer += chunk;
+        responseMessage.textContent = answer;
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      while (true) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() || '';
+        events.forEach(readEvent);
+        if (done) break;
+      }
+      if (buffer.trim()) readEvent(buffer);
+      history.push({ role: 'model', parts: [{ text: answer }] });
+    } catch (error) {
+      history.pop();
+      responseMessage.classList.add('error');
+      responseMessage.textContent = error.message || 'Đã xảy ra lỗi khi kết nối Gemini.';
+    } finally {
+      sendButton.disabled = false;
+      input.disabled = false;
+      input.focus();
+    }
+  });
+})();
 </script>
 </body>
 </html>
