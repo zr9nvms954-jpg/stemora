@@ -157,7 +157,7 @@
     <a href="#templates">Giáo án mẫu</a>
     <a href="#editor">Trình soạn thảo 6 bước</a>
     <a href="#glossary">Từ điển &amp; Câu lệnh lớp học</a>
-    <a href="#pricing">Gói Plus / Pro</a>
+    <a href="#pricing">Gói Free / Pro</a>
   </nav>
   <div class="nav-right">
     <span class="pill" id="currentPlanBadge">Gói hiện tại: Free</span>
@@ -307,12 +307,12 @@
     </div>
   </section>
 
-  <!-- 4. ĐỀ MỤC CHỌN MUA GÓI PLUS, PRO -->
+  <!-- 4. BẢNG GIÁ CÁC GÓI -->
   <section class="sec" id="pricing">
     <div class="head">
       <div>
         <div class="ey">BẢNG GIÁ &amp; QUYỀN LỢI</div>
-        <h2>Chọn gói sử dụng Plus / Pro</h2>
+        <h2>Chọn gói sử dụng Free / Pro</h2>
         <p>Mở khóa không giới hạn gợi ý soạn giáo án song ngữ chi tiết, phiếu học tập và xuất file Word / PDF chuẩn.</p>
       </div>
     </div>
@@ -334,27 +334,11 @@
         <button class="out" style="width:100%" id="btnFree" onclick="selectPlan('Free')">Đang sử dụng</button>
       </div>
 
-      <div class="plan-card featured">
-        <div>
-          <span class="tag" style="background:#dbeafe;color:#1e40af">PHỔ BIẾN NHẤT</span>
-          <h3 style="margin:12px 0 4px;font-size:20px">Gói Plus</h3>
-          <div class="price" style="color:var(--plus)">79.000đ <small>/ tháng</small></div>
-          <p>Dành cho giáo viên soạn bài thường xuyên hàng tuần.</p>
-          <ul class="plan-list">
-            <li>Lưu tối đa <b>30 giáo án</b></li>
-            <li><b>Không giới hạn</b> gợi ý soạn thảo &amp; Classroom English</li>
-            <li>Mở khóa tính năng <b>Xuất file Word (.doc)</b> kèm Phiếu học tập</li>
-            <li>Trọn bộ mẫu câu CCQs, thí nghiệm &amp; Rubric</li>
-          </ul>
-        </div>
-        <button class="plus" style="width:100%" id="btnPlus" onclick="openCheckout('Plus', '79.000đ / tháng')">Chọn mua gói Plus</button>
-      </div>
-
       <div class="plan-card pro-card">
         <div>
           <span class="tag" style="background:#d9ed9c;color:#173f36">TOÀN DIỆN</span>
           <h3 style="margin:12px 0 4px;font-size:20px">Gói Pro</h3>
-          <div class="price" style="color:#d9ed9c">149.000đ <small style="color:#e2ece7">/ tháng</small></div>
+          <div class="price" style="color:#d9ed9c">35.000đ <small style="color:#e2ece7">/ tháng</small></div>
           <p>Trợ lý toàn diện cho giáo viên dạy song ngữ &amp; tổ chuyên môn.</p>
           <ul class="plan-list">
             <li><b>Không giới hạn</b> số lượng giáo án lưu trữ</li>
@@ -363,7 +347,7 @@
             <li>Ưu tiên cập nhật bộ giáo án mẫu mới</li>
           </ul>
         </div>
-        <button style="width:100%;background:#d9ed9c;color:#173f36" id="btnPro" onclick="openCheckout('Pro', '149.000đ / tháng')">Chọn mua gói Pro</button>
+        <button style="width:100%;background:#d9ed9c;color:#173f36" id="btnPro" onclick="openCheckout('Pro', '35.000đ / tháng')">Chọn mua gói Pro</button>
       </div>
     </div>
   </section>
@@ -630,7 +614,8 @@ const CLASSROOM_PHRASES = {
 let lessons = JSON.parse(localStorage.getItem('edudraft_lessons_v4') || 'null') || DEFAULT_LESSONS;
 let cur = lessons[0];
 let step = 0;
-let plan = localStorage.getItem('edudraft_plan') || 'Free';
+const savedPlan = localStorage.getItem('edudraft_plan');
+let plan = savedPlan === 'Plus' ? 'Pro' : (savedPlan || 'Free');
 let freeHintsUsed = Number(localStorage.getItem('edudraft_hints') || '0');
 let pendingPlan = null;
 let glossFilter = 'ALL';
@@ -692,9 +677,9 @@ function loadLesson(id) {
 }
 
 function newLesson(subject) {
-  const maxAllowed = plan === 'Free' ? 3 : (plan === 'Plus' ? 30 : 9999);
+  const maxAllowed = plan === 'Free' ? 3 : 9999;
   if (lessons.length >= maxAllowed) {
-    return openCheckout(plan === 'Free' ? 'Plus' : 'Pro', plan === 'Free' ? '79.000đ / tháng' : '149.000đ / tháng');
+    return openCheckout('Pro', '35.000đ / tháng');
   }
   const isEng = subject === 'ENG';
   const item = {
@@ -727,9 +712,9 @@ function newLesson(subject) {
 }
 
 function duplicateLesson() {
-  const maxAllowed = plan === 'Free' ? 3 : (plan === 'Plus' ? 30 : 9999);
+  const maxAllowed = plan === 'Free' ? 3 : 9999;
   if (lessons.length >= maxAllowed) {
-    return openCheckout(plan === 'Free' ? 'Plus' : 'Pro', plan === 'Free' ? '79.000đ / tháng' : '149.000đ / tháng');
+    return openCheckout('Pro', '35.000đ / tháng');
   }
   const copy = JSON.parse(JSON.stringify(cur));
   copy.id = 'lesson_' + Date.now();
@@ -964,7 +949,7 @@ function renderEditor() {
 
 function applyDualSuggestion(baseField, idx) {
   if (plan === 'Free' && freeHintsUsed >= 3) {
-    return openCheckout('Plus', '79.000đ / tháng');
+    return openCheckout('Pro', '35.000đ / tháng');
   }
   const poolVi = SUGGESTIONS[cur.subject][baseField + 'Vi'];
   const poolEn = SUGGESTIONS[cur.subject][baseField + 'En'];
@@ -1099,7 +1084,7 @@ function buildWorksheetHtml() {
 
 function exportDoc() {
   if (plan === 'Free') {
-    return openCheckout('Plus', '79.000đ / tháng');
+    return openCheckout('Pro', '35.000đ / tháng');
   }
   const html =
     '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
@@ -1123,7 +1108,7 @@ function exportDoc() {
 
 function printPdf() {
   if (plan !== 'Pro') {
-    return openCheckout('Pro', '149.000đ / tháng');
+    return openCheckout('Pro', '35.000đ / tháng');
   }
   const win = window.open('', '_blank');
   if (!win) return alert('Vui lòng cho phép mở cửa sổ bật lên (Pop-up) để in PDF.');
@@ -1174,7 +1159,6 @@ function selectPlan(p) {
 function updatePlanButtons() {
   document.getElementById('currentPlanBadge').textContent = 'Gói hiện tại: ' + plan;
   document.getElementById('btnFree').textContent = plan === 'Free' ? 'Đang sử dụng' : 'Chuyển về Free';
-  document.getElementById('btnPlus').textContent = plan === 'Plus' ? 'Đang sử dụng gói Plus ✓' : 'Chọn mua gói Plus';
   document.getElementById('btnPro').textContent = plan === 'Pro' ? 'Đang sử dụng gói Pro ✓' : 'Chọn mua gói Pro';
 }
 
